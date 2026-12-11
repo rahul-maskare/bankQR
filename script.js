@@ -52,7 +52,7 @@ const HTML=`<div class="scene" id="scene"><div class="card" id="card"><div class
 <div class="panel" id="form">
 <input id="n" placeholder="Account holder name" autocomplete="off">
 <input id="a" placeholder="Account number" inputmode="numeric" autocomplete="off">
-<input id="i" placeholder="IFSC (e.g. SBIN0001234)" autocapitalize="characters" autocomplete="off">
+<input id="i" placeholder="IFSC (e.g. ABCN0001234)" autocapitalize="characters" autocomplete="off">
 <div class="err" id="e"></div>
 <button id="go">Generate pass</button>
 <div class="note">Details are used only in this browser tab and cleared after generating.</div>
