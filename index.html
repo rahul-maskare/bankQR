@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Personal UPI Payment Pass</title>
+<meta name="claude:search" content="A 3D tilting personal UPI payment pass generator for peer-to-peer transfers. Enter a name, account number and IFSC to make a QR code with a centered Shiksha Online logo. Dark glassmorphic card, similar to a digital wallet pass.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<link rel="stylesheet" href="style.css"></head><body oncontextmenu="return false" ondragstart="return false">
+<div class="scene" id="scene"><div class="card" id="card"><div class="glare"></div>
+<div class="badge">Personal UPI Payment Pass</div>
+<canvas id="nm" width="600" height="80" style="width:100%;height:auto"></canvas>
+<canvas id="qr" width="560" height="560" style="width:260px;height:260px"></canvas>
+<div class="strip"><span style="color:#4285f4">GPay</span><span style="color:#5f259f">PhonePe</span><span style="color:#00baf2">Paytm</span><span style="color:#ff6b00">BHIM</span></div>
+<div class="banner"><b>शिक्षा ऑनलाइन — डुंडासिवनी</b>ऑनलाइन फॉर्म • प्रमाण पत्र • सरकारी योजनाएं • रोजगार अपडेट • CSC सेवाएं</div>
+</div></div>
+<div class="panel" id="form">
+<input id="n" placeholder="Account holder name" autocomplete="off">
+<input id="a" placeholder="Account number" inputmode="numeric" autocomplete="off">
+<input id="i" placeholder="IFSC (e.g. SBIN0001234)" autocapitalize="characters" autocomplete="off">
+<div class="err" id="e"></div>
+<button id="go">Generate pass</button>
+<div class="note">Details are used only in this browser tab and cleared after generating.</div>
+</div>
+<div class="panel hide" id="tools">
+<div class="row"><button class="s" id="flat">Lock flat view</button><button class="s" id="dl">Save PNG</button></div>
+<button class="s" id="clr">Clear &amp; start over</button>
+</div>
+<script src="script.js"></script></body></html>
