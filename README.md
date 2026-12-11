@@ -11,7 +11,8 @@ A 3D, glassmorphic **Personal UPI Payment Pass** generator. Enter a name, bank a
 - **Standard UPI QR** — works offline with every UPI app; no server or backend needed.
 - **Center-logo QR** — error correction level **H**, so the logo can sit in the middle and the code still scans.
 - **3D interactive card** — mouse/touch tilt, moving glare, layered depth, and a **Lock flat view** toggle.
-- **Zero-detail card** — only the holder name and the QR appear on the pass. The account number and IFSC are never shown on screen or in print.
+- **Choose what the card shows** — the landscape designs can show the account number and IFSC as **Hide / Masked / Full** (default: masked, e.g. `XXXXXX1234`). The Classic design shows only the name and QR.
+- **8 card designs** — Classic (portrait) plus a landscape *Sketch Glass* layout (name, account, IFSC and QR, then payment-app strip and banner) and six more themes: Neon, Royal Gold, Tiranga, Emerald, Paper and Sunset. Emerald and Sunset put the QR on the left.
 - **Print pass** — prints **only the card** (no page background, buttons or settings panel).
 - **Customize colours** — change page background, page glow, card tint and strength, accent/glow, badge text, name text, and the banner's colours. One tap resets to the default design.
 - **Input validation** — account number must be 9–18 digits, IFSC must match `AAAA0XXXXXX`, and the name is sanitised before it goes into the URI.
@@ -29,7 +30,11 @@ A 3D, glassmorphic **Personal UPI Payment Pass** generator. Enter a name, bank a
 
 ## How the QR works
 
-The QR encodes a standard UPI payment link
+The QR encodes a standard UPI payment link:
+
+```
+upi://pay?pa=<account>@<IFSC>.ifsc.npci&pn=<Name>&cu=INR
+```
 
 UPI apps read this directly, so no gateway is needed. The payer enters the amount in their own app.
 

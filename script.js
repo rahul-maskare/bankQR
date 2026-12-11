@@ -25,13 +25,26 @@ details{width:100%}summary{cursor:pointer;padding:10px 0;font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:6px}
 input[type=color]{width:44px;height:30px;padding:0;border:0;background:none}
-input[type=range]{padding:0}`;
+input[type=range]{padding:0}
+.strip span{box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+#ac{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips.hide{display:none}.chips button{padding:8px 10px;font-size:13px}.chips button.on{outline:2px solid var(--ac);outline-offset:1px}
+.scene.land{max-width:520px}
+.land .card{display:grid;grid-template-columns:1fr minmax(128px,40%);grid-template-areas:"bd bd" "nm nm" "ac qr" "st st" "bn bn";gap:8px 14px;text-align:left;align-items:center}
+.land.rev .card{grid-template-columns:minmax(128px,40%) 1fr;grid-template-areas:"bd bd" "nm nm" "qr ac" "st st" "bn bn"}
+.land .badge{grid-area:bd;justify-self:start}
+.land #nm{grid-area:nm;margin:0}
+.land #ac{display:block;grid-area:ac;margin:0}
+.land #qr{grid-area:qr;width:100%!important;height:auto!important;margin:0}
+.land .strip{grid-area:st}
+.land .banner{grid-area:bn;margin-top:4px;text-align:center}`;
 const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
 /* ---- Markup (injected) ---- */
 const HTML=`<div class="scene" id="scene"><div class="card" id="card"><div class="glare"></div>
 <div class="badge">Personal UPI Payment Pass</div>
 <canvas id="nm" width="600" height="80" style="width:100%;height:auto"></canvas>
+<canvas id="ac" width="420" height="130" style="width:100%;height:auto"></canvas>
 <canvas id="qr" width="560" height="560" style="width:260px;height:260px"></canvas>
 <div class="strip"><span style="color:#4285f4">GPay</span><span style="color:#5f259f">PhonePe</span><span style="color:#00baf2">Paytm</span><span style="color:#ff6b00">BHIM</span></div>
 <div class="banner"><b>शिक्षा ऑनलाइन — डुंडासिवनी</b>ऑनलाइन फॉर्म • प्रमाण पत्र • सरकारी योजनाएं • रोजगार अपडेट • CSC सेवाएं</div>
@@ -45,6 +58,7 @@ const HTML=`<div class="scene" id="scene"><div class="card" id="card"><div class
 <div class="note">Details are used only in this browser tab and cleared after generating.</div>
 </div>
 <div class="panel hide" id="tools">
+<div class="note" style="text-align:left">Design</div><div class="chips" id="dsg"></div><div class="note" id="detl" style="text-align:left">Account &amp; IFSC on card</div><div class="chips" id="det"></div>
 <div class="row"><button class="s" id="flat">Lock flat view</button><button class="s" id="pr">Print pass</button></div>
 <details id="colors" class="panel2"><summary>Customize colours</summary><div class="grid"><label>Page<input type="color" id="cBg" value="#070b1a"></label><label>Page glow<input type="color" id="cBg2" value="#14245a"></label><label>Card tint<input type="color" id="cCard" value="#ffffff"></label><label>Accent / glow<input type="color" id="cAc" value="#4da3ff"></label><label>Badge text<input type="color" id="cBt" value="#bcdcff"></label><label>Name text<input type="color" id="cNm" value="#ffffff"></label><label>Banner left<input type="color" id="cB1" value="#0b2a78"></label><label>Banner right<input type="color" id="cB2" value="#1b4fc4"></label><label>Banner line<input type="color" id="cOr" value="#ff8a1f"></label><label>Banner text<input type="color" id="cBnt" value="#ffffff"></label><label style="grid-column:1/3">Card tint strength<input type="range" id="cTs" min="5" max="80" value="14"></label><button class="s" id="cRst" style="grid-column:1/3">Reset colours</button></div></details>
 <button class="s" id="clr">Clear &amp; start over</button>
@@ -55,11 +69,11 @@ document.body.oncontextmenu=()=>false;document.body.ondragstart=()=>false;
 /* ---- Logic ---- */
 const card=$('card'),qr=$('qr'),nm=$('nm');let flat=false,timer;
 const img=new Image();img.src=LOGO;
-let curName='';function drawName(t){curName=t||'';const c=nm.getContext('2d');c.clearRect(0,0,600,80);c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--nm')||'#fff';c.font='700 38px "Noto Sans Devanagari",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t||'',300,42,570)}
+let curName='',curAcc='',curIfsc='',detMode='mask',curD=1;function drawName(t){curName=t||'';const c=nm.getContext('2d');c.clearRect(0,0,600,80);c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--nm')||'#fff';c.font='700 38px "Noto Sans Devanagari",system-ui,sans-serif';const L=$('scene').classList.contains('land');c.textAlign=L?'left':'center';c.textBaseline='middle';c.fillText(t||'',L?6:300,42,570)}
 function drawQR(text){const q=qrcode(0,'H');q.addData(text);q.make();const n=q.getModuleCount(),S=560,P=0,m=S/n,c=qr.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,S,S);c.fillStyle='#0a0f24';
 for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(Math.floor(k*m),Math.floor(r*m),Math.ceil(m),Math.ceil(m));
 const d=S*.23,x=S/2;c.beginPath();c.arc(x,x,d/2+10,0,7);c.fillStyle='#fff';c.fill();c.save();c.beginPath();c.arc(x,x,d/2,0,7);c.clip();c.drawImage(img,x-d/2,x-d/2,d,d);c.restore()}
-function wipe(){clearTimeout(timer);curName='';[qr,nm].forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));['n','a','i'].forEach(k=>$(k).value='');$('form').classList.remove('hide');$('tools').classList.add('hide')}
+function wipe(){clearTimeout(timer);curName=curAcc=curIfsc='';[qr,nm,$('ac')].forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));['n','a','i'].forEach(k=>$(k).value='');$('form').classList.remove('hide');$('tools').classList.add('hide')}
 $('go').onclick=()=>{
 const name=$('n').value.replace(/[^\p{L}\p{N} .]/gu,'').trim().slice(0,40),acc=$('a').value.replace(/\s/g,''),ifsc=$('i').value.trim().toUpperCase();
 if(!name)return $('e').textContent='Enter the account holder name.';
@@ -67,7 +81,7 @@ if(!/^\d{9,18}$/.test(acc))return $('e').textContent='Account number should be 9
 if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc))return $('e').textContent='IFSC format looks wrong.';
 $('e').textContent='';
 const uri='upi://pay?pa='+acc+'@'+ifsc+'.ifsc.npci&pn='+encodeURIComponent(name)+'&cu=INR';
-drawName(name);drawQR(uri);
+curAcc=acc;curIfsc=ifsc;drawName(name);drawQR(uri);drawInfo();
 ['n','a','i'].forEach(k=>$(k).value='');$('form').classList.add('hide');$('tools').classList.remove('hide');
 clearTimeout(timer);timer=setTimeout(wipe,180000)};
 $('clr').onclick=wipe;
@@ -77,11 +91,33 @@ function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&
 function applyColors(){const r=document.documentElement.style,v=id=>$(id).value,ts=$('cTs').value/100,s=(k,x)=>r.setProperty(k,x);
 s('--bg',v('cBg'));s('--bg2',v('cBg2'));s('--card1',hexA(v('cCard'),ts));s('--card2',hexA(v('cCard'),ts*.3));s('--cbd',hexA(v('cCard'),Math.min(1,ts*1.6)));
 s('--ac',v('cAc'));s('--glow',hexA(v('cAc'),.25));s('--bgb',hexA(v('cAc'),.18));s('--bdb',hexA(v('cAc'),.5));
-s('--bt',v('cBt'));s('--b1',v('cB1'));s('--b2',v('cB2'));s('--or',v('cOr'));s('--bnt',v('cBnt'));s('--nm',v('cNm'));drawName(curName)}
+s('--bt',v('cBt'));s('--b1',v('cB1'));s('--b2',v('cB2'));s('--or',v('cOr'));s('--bnt',v('cBnt'));s('--nm',v('cNm'));drawName(curName);drawInfo()}
 $('colors').addEventListener('input',applyColors);
-$('cRst').onclick=()=>{document.querySelectorAll('#colors input').forEach(i=>i.value=i.defaultValue);applyColors()};
+$('cRst').onclick=()=>setDesign(curD);
 const tilt=e=>{if(flat)return;const r=card.getBoundingClientRect(),p=e.touches?e.touches[0]:e,x=(p.clientX-r.left)/r.width,y=(p.clientY-r.top)/r.height;
 card.style.transform=`rotateY(${(x-.5)*24}deg) rotateX(${(.5-y)*24}deg)`;card.style.setProperty('--gx',x*100+'%');card.style.setProperty('--gy',y*100+'%')};
 $('scene').addEventListener('pointermove',tilt);$('scene').addEventListener('pointerleave',()=>{if(!flat)card.style.transform='none'});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&'cvxsu'.includes(e.key.toLowerCase())&&!/INPUT/.test(document.activeElement.tagName))e.preventDefault()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('form').classList.contains('hide'))timer=setTimeout(wipe,30000)});
+
+/* ---- Designs ---- */
+const K={bg:'cBg',bg2:'cBg2',card:'cCard',ts:'cTs',ac:'cAc',bt:'cBt',nm:'cNm',b1:'cB1',b2:'cB2',or:'cOr',bnt:'cBnt'};
+const SK={bg:'#070b1a',bg2:'#14245a',card:'#ffffff',ts:14,ac:'#4da3ff',bt:'#bcdcff',nm:'#ffffff',b1:'#0b2a78',b2:'#1b4fc4',or:'#ff8a1f',bnt:'#ffffff'};
+const DS=[
+['Classic','p',SK],
+['Sketch Glass','l',SK],
+['Neon','l',{bg:'#05010f',bg2:'#2a0a4a',card:'#8a2be2',ts:22,ac:'#00f0ff',bt:'#7ff9ff',nm:'#eaffff',b1:'#3a0ca3',b2:'#7209b7',or:'#00f0ff',bnt:'#ffffff'}],
+['Royal Gold','l',{bg:'#0e0a05',bg2:'#2e2210',card:'#ffd27a',ts:20,ac:'#f5c451',bt:'#ffe7a8',nm:'#ffe9b0',b1:'#5a3d05',b2:'#a67c1a',or:'#ffd36b',bnt:'#fff8e0'}],
+['Tiranga','l',{bg:'#08121a',bg2:'#0f2a3a',card:'#ffffff',ts:26,ac:'#ff9933',bt:'#ffd9b0',nm:'#ffffff',b1:'#ff9933',b2:'#138808',or:'#ffffff',bnt:'#ffffff'}],
+['Emerald','r',{bg:'#03120d',bg2:'#0b3d2c',card:'#34d399',ts:18,ac:'#34d399',bt:'#a7f3d0',nm:'#ecfff6',b1:'#065f46',b2:'#10b981',or:'#fbbf24',bnt:'#ffffff'}],
+['Paper','l',{bg:'#1a2038',bg2:'#2d3a6b',card:'#ffffff',ts:88,ac:'#3b6cf6',bt:'#1d3fb8',nm:'#0b1330',b1:'#0b2a78',b2:'#1b4fc4',or:'#ff8a1f',bnt:'#ffffff'}],
+['Sunset','r',{bg:'#1a0b14',bg2:'#4a1a3a',card:'#ff7a59',ts:22,ac:'#ff7a59',bt:'#ffd0c2',nm:'#fff1ec',b1:'#c2185b',b2:'#ff7a18',or:'#ffd166',bnt:'#ffffff'}]];
+function drawInfo(){const a=$('ac'),c=a.getContext('2d');c.clearRect(0,0,a.width,a.height);if(!curName)return;
+const m=detMode,l1=m=='hide'?'SCAN & PAY':'ACC NO - '+(m=='full'?curAcc:'X'.repeat(Math.max(0,curAcc.length-4))+curAcc.slice(-4)),l2=m=='hide'?'Any UPI app':'IFSC - '+curIfsc;
+c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--nm')||'#fff';c.textBaseline='middle';c.textAlign='left';c.font='700 34px system-ui,sans-serif';c.fillText(l1,6,36,408);c.fillText(l2,6,92,408)}
+function markDet(){document.querySelectorAll('#det button').forEach(b=>b.classList.toggle('on',b.dataset.m==detMode))}
+function setDesign(i){curD=i;const d=DS[i];Object.keys(K).forEach(k=>$(K[k]).value=d[2][k]);const sc=$('scene');sc.classList.toggle('land',d[1]!='p');sc.classList.toggle('rev',d[1]=='r');card.style.transform='none';
+document.querySelectorAll('#dsg button').forEach((b,k)=>b.classList.toggle('on',k==i));['det','detl'].forEach(id=>$(id).classList.toggle('hide',d[1]=='p'));applyColors()}
+DS.forEach((d,i)=>{const b=document.createElement('button');b.className='s';b.textContent=d[0];b.onclick=()=>setDesign(i);$('dsg').appendChild(b)});
+[['hide','Hide'],['mask','Masked'],['full','Full']].forEach(([m,t])=>{const b=document.createElement('button');b.className='s';b.textContent=t;b.dataset.m=m;b.onclick=()=>{detMode=m;markDet();drawInfo()};$('det').appendChild(b)});
+markDet();setDesign(1);
